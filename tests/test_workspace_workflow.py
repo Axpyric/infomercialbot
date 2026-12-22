@@ -48,13 +48,19 @@ def test_workspace_validation_generation_rollback_and_packaging(tmp_path: Path) 
         logs_dir=workspace / "logs",
         max_repair_attempts=0,
     )
-    outcome = Orchestrator(settings).run_build("Validate calculator workspace", package=True)
+    outcome = Orchestrator(settings).run_build(
+        "Validate calculator workspace",
+        package=True,
+        allow_project_code=True,
+    )
     assert outcome.passed
     assert outcome.archive_path is not None
     report = json.loads(Path(outcome.report_path).read_text(encoding="utf-8"))
     assert report["validation"]["passed"]
     assert report["tests"]["passed"]
+    assert report["tests"]["test_retries_used"] == 0
     assert report["archive"]["verified"]
+    assert outcome.repair_attempts_used == 0
 
     extracted = tmp_path / "extracted"
     with ZipFile(outcome.archive_path) as archive:

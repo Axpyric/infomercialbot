@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass, field
 
+from autonomous_builder.execution.workspace import WorkspaceBoundaryError
 from config.settings import BuilderSettings
 
 
@@ -28,9 +29,16 @@ class BootstrapEngine:
             warnings.append(f"Running on Python {py_ver}; Python >=3.11 is recommended.")
 
         created: list[str] = []
-        root = self.settings.workspace_root
+        root = self.settings.workspace_root.resolve()
         for rel in self.REQUIRED_DIRS:
-            target = (root / rel).resolve()
+            target = root / rel
+            try:
+                resolved_target = target.resolve()
+            except (OSError, RuntimeError) as exc:
+                raise WorkspaceBoundaryError(f"Could not resolve bootstrap path: {rel}") from exc
+            if resolved_target != root and root not in resolved_target.parents:
+                raise WorkspaceBoundaryError(f"Bootstrap path escapes workspace: {rel}")
+            target = resolved_target
             if not target.exists():
                 target.mkdir(parents=True, exist_ok=True)
                 created.append(rel)

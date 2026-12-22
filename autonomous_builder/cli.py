@@ -33,9 +33,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.add_argument("target", nargs="?", default=".", help="Target directory.")
     p_build.add_argument("--objective", default="Build Python application", help="Build objective.")
     p_build.add_argument("--package", action="store_true", help="Also build verified ZIP archive.")
+    p_build.add_argument(
+        "--allow-project-code",
+        action="store_true",
+        help="Approve executing the target workspace's tests.",
+    )
 
-    sub.add_parser("test", help="Run the test suite.")
-    sub.add_parser("report", help="Generate a JSON build report.")
+    p_test = sub.add_parser("test", help="Run the test suite.")
+    p_test.add_argument(
+        "--allow-project-code",
+        action="store_true",
+        help="Approve executing the target workspace's tests.",
+    )
+    p_report = sub.add_parser("report", help="Generate a JSON build report.")
+    p_report.add_argument(
+        "--allow-project-code",
+        action="store_true",
+        help="Approve executing the target workspace's tests.",
+    )
     sub.add_parser("package", help="Build and verify a clean ZIP archive and SHA-256 checksum.")
     return parser
 
@@ -62,13 +77,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "build":
         settings = BuilderSettings.from_env(Path(args.target))
-        outcome = Orchestrator(settings).run_build(objective=args.objective, package=args.package)
+        outcome = Orchestrator(settings).run_build(
+            objective=args.objective,
+            package=args.package,
+            allow_project_code=args.allow_project_code,
+        )
         print(json.dumps(outcome.__dict__, indent=2))
         return 0 if outcome.passed else 1
 
     if args.command == "test":
         settings = BuilderSettings.from_env(Path("."))
-        res = TestRunner().run_tests(settings.workspace_root)
+        res = TestRunner().run_tests(settings.workspace_root, allow_project_code=args.allow_project_code)
         print(res.stdout, end="")
         if res.stderr:
             print(res.stderr, file=sys.stderr, end="")
@@ -77,12 +96,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "report":
         settings = BuilderSettings.from_env(Path("."))
         val = BuildValidator().validate(settings.workspace_root)
-        tr = TestRunner().run_tests(settings.workspace_root)
+        tr = TestRunner().run_tests(settings.workspace_root, allow_project_code=args.allow_project_code)
         out = ReportGenerator().generate(
             settings.artifacts_dir / "build_report.json",
             objective="CLI report",
             validation={"passed": val.passed, "missing_files": val.missing_files, "import_errors": val.import_errors},
-            test_result={"passed": tr.passed, "returncode": tr.returncode, "runner": tr.runner_used},
+            test_result={
+                "passed": tr.passed,
+                "executed": tr.executed,
+                "returncode": tr.returncode,
+                "runner": tr.runner_used,
+                "detail": tr.stderr,
+            },
         )
         print(json.dumps({"report": str(out), "passed": val.passed and tr.passed}))
         return 0 if (val.passed and tr.passed) else 1

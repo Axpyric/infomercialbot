@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from autonomous_builder.core.redaction import redact_sensitive_values
+
 
 class StateManager:
     def __init__(self, state_file: Path) -> None:
@@ -17,7 +19,7 @@ class StateManager:
 
     def save(self, data: dict[str, Any]) -> None:
         self.state_file.parent.mkdir(parents=True, exist_ok=True)
-        payload = dict(data)
+        payload = redact_sensitive_values(dict(data))
         payload["updated_at"] = datetime.now(timezone.utc).isoformat()
         self.state_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 

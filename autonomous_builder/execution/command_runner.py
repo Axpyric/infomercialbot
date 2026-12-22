@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,16 +24,22 @@ class CommandResult:
 
 class CommandRunner:
     def __init__(self, allowed_executables: tuple[str, ...] = ("python", "python3", "pytest", "git")) -> None:
-        self.allowed_executables = set(allowed_executables)
+        self.allowed_executables: dict[str, str] = {}
+        for executable in allowed_executables:
+            if not executable or Path(executable).name != executable:
+                raise ValueError(f"Allowed executable must be a name, not a path: {executable}")
+            resolved = shutil.which(executable)
+            if resolved is not None:
+                self.allowed_executables[executable] = str(Path(resolved).resolve())
 
     def run(self, argv: list[str], cwd: Path, timeout: int = 120) -> CommandResult:
         if not argv:
             raise ValueError("Command argument list must not be empty.")
-        exe = Path(argv[0]).name
-        if exe not in self.allowed_executables:
+        executable = self.allowed_executables.get(argv[0])
+        if executable is None:
             raise CommandNotAllowedError(f"Executable not in allowlist: {argv[0]}")
         completed = subprocess.run(
-            argv,
+            [executable, *argv[1:]],
             cwd=str(cwd.resolve()),
             shell=False,
             capture_output=True,

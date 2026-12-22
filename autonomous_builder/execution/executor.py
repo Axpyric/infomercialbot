@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from autonomous_builder.core.redaction import redact_sensitive_values
 from autonomous_builder.execution.command_runner import CommandResult, CommandRunner
 from autonomous_builder.execution.permissions import PermissionPolicy
 from autonomous_builder.execution.workspace import WorkspaceManager
@@ -29,12 +30,13 @@ class ExecutionEngine:
         result = self.runner.run(argv, cwd=cwd)
         if self.audit_log is not None:
             self.audit_log.parent.mkdir(parents=True, exist_ok=True)
-            entry = {
+            entry = redact_sensitive_values({
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "operation": operation_kind,
-                "argv": result.argv,
+                "executable": Path(result.argv[0]).name,
+                "argument_count": len(result.argv) - 1,
                 "returncode": result.returncode,
-            }
+            })
             with self.audit_log.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(entry) + "\n")
         return result

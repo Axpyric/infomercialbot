@@ -23,6 +23,8 @@ class RepositoryAnalyzer:
         root = target_dir.resolve()
         if not root.exists():
             raise FileNotFoundError(f"Target repository does not exist: {root}")
+        if not root.is_dir():
+            raise NotADirectoryError(f"Target repository is not a directory: {root}")
 
         files: list[str] = []
         dirs: list[str] = []
@@ -30,9 +32,12 @@ class RepositoryAnalyzer:
         tests: list[str] = []
 
         for path in sorted(root.rglob("*")):
-            if any(part in IGNORED_DIRS or part.endswith(".egg-info") for part in path.parts):
+            relative_path = path.relative_to(root)
+            if path.is_symlink():
                 continue
-            rel = str(path.relative_to(root))
+            if any(part in IGNORED_DIRS or part.endswith(".egg-info") for part in relative_path.parts):
+                continue
+            rel = str(relative_path)
             if path.is_dir():
                 dirs.append(rel)
             elif path.is_file():

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from autonomous_builder.core.redaction import redact_sensitive_values
 from autonomous_builder.execution.workspace import WorkspaceManager
 
 
@@ -71,11 +72,11 @@ class CodeGenerator:
         if self.audit_log is None:
             return
         self.audit_log.parent.mkdir(parents=True, exist_ok=True)
-        entry = {
+        entry = redact_sensitive_values({
             "relative_path": record.relative_path,
             "action": record.action,
             "timestamp": record.timestamp,
             "existed_before": record.existed_before,
-        }
+        })
         with self.audit_log.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry) + "\n")
