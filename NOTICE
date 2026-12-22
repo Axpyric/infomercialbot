@@ -1,0 +1,5 @@
+autonomous_builder
+Copyright (c) 2026 autonomous_builder contributors
+
+The project is distributed under the MIT license. Optional development
+dependencies are listed in pyproject.toml and retain their own licenses.
