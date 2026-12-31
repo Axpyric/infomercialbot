@@ -15,6 +15,10 @@ python3 -m autonomous_builder report
 python3 -m autonomous_builder package
 ```
 
+## Product and business-development direction
+
+The proposed [Scenario-Driven Sponsorship & Commerce architecture](docs/SCENARIO_DRIVEN_SPONSORSHIP_COMMERCE.md) describes a human-reviewed workflow for scenario-based storytelling, disclosed sponsor profiles, product matching, audience experiments, attribution, and product R&D feedback. It is a design proposal, not an implemented feature.
+
 ## Limitations
 
 The orchestrator does not synthesize applications or automatically repair them.
