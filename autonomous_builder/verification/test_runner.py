@@ -8,6 +8,9 @@ from pathlib import Path
 
 @dataclass
 class TestRunResult:
+    # This is a result model, not a pytest test class.
+    __test__ = False
+
     returncode: int
     stdout: str
     stderr: str
