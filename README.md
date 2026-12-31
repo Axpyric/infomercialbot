@@ -30,3 +30,6 @@ tests are not sandboxed. Review `docs/SECURITY.md` before running untrusted code
 ## License
 
 MIT; see `LICENSE`.
+
+
+The [Cohesive Product Experience & Value Demonstration](docs/COHESIVE_PRODUCT_EXPERIENCE.md) specification connects relevant discovery to evidence-backed product demonstrations, professional-use context, transparent pricing, partner offers, and qualified warm-lead handling. It is a blueprint, not implemented functionality.
