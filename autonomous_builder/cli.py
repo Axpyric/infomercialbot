@@ -10,6 +10,9 @@ from autonomous_builder.core.orchestrator import Orchestrator
 from autonomous_builder.core.planner import PlanningEngine
 from autonomous_builder.intelligence.repository_analyzer import RepositoryAnalyzer
 from autonomous_builder.packaging.archive_builder import ArchiveBuilder
+from autonomous_builder.verification.block_auditor import (
+    AuditCheck, AuditResult, BlockAuditor, BlockFormatError, write_audit_reports,
+)
 from autonomous_builder.verification.build_validator import BuildValidator
 from autonomous_builder.verification.report_generator import ReportGenerator
 from autonomous_builder.verification.test_runner import TestRunner
@@ -33,6 +36,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.add_argument("target", nargs="?", default=".", help="Target directory.")
     p_build.add_argument("--objective", default="Build Python application", help="Build objective.")
     p_build.add_argument("--package", action="store_true", help="Also build verified ZIP archive.")
+
+    p_audit = sub.add_parser("audit-blocks", help="Verify evidence-block hashes and generate readable reports.")
+    p_audit.add_argument("input", help="JSON file containing an array of evidence blocks.")
+    p_audit.add_argument("--json-report", default="artifacts/block_audit.json", help="Machine-readable report path.")
+    p_audit.add_argument("--markdown-report", default="artifacts/block_audit.md", help="Human-readable report path.")
 
     sub.add_parser("test", help="Run the test suite.")
     sub.add_parser("report", help="Generate a JSON build report.")
@@ -65,6 +73,21 @@ def main(argv: list[str] | None = None) -> int:
         outcome = Orchestrator(settings).run_build(objective=args.objective, package=args.package)
         print(json.dumps(outcome.__dict__, indent=2))
         return 0 if outcome.passed else 1
+
+    if args.command == "audit-blocks":
+        try:
+            result = BlockAuditor().audit_file(Path(args.input))
+        except (BlockFormatError, OSError) as exc:
+            result = AuditResult(
+                status="FAIL",
+                blocks_checked=0,
+                checks=[AuditCheck("input", False, str(exc))],
+                findings=[f"Audit could not complete: {exc}"],
+            )
+        machine, human = write_audit_reports(result, Path(args.json_report), Path(args.markdown_report))
+        print(json.dumps({"status": result.status, "blocks_checked": result.blocks_checked,
+                          "json_report": str(machine), "human_report": str(human)}))
+        return 0 if result.passed else 1
 
     if args.command == "test":
         settings = BuilderSettings.from_env(Path("."))
