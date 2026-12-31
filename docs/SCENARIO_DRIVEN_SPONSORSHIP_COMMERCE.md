@@ -10,6 +10,18 @@ The experience begins with a real problem or recognizable situation. It introduc
 
 Working methodology: **Relatable Idealism Marketing** — a proposed approach in which familiar realities are connected to achievable improvements, then to a product or service that can substantiate the promise.
 
+## System boundary: blueprints, GitHub, and deployed product
+
+These are separate layers and must not be conflated:
+
+- **Blueprints and specifications** define the intended architecture, behavior, constraints, interfaces, security rules, and acceptance criteria. They are the source of design intent.
+- **GitHub** is the engineering workspace and versioned source repository used to inspect, organize, implement, review, test, and preserve the blueprints and software. A repository is not itself the customer-facing product, marketplace, advertising network, or Beehive.
+- **The deployed website/application** is the running product delivered to visitors. It is built from repository source and deployed to an appropriate hosting environment under a domain. GitHub Pages may serve suitable static content; dynamic accounts, databases, payments, campaign operations, and protected APIs require appropriate backend services.
+- **The Beehive** is the proposed orchestration and partner-coordination layer. It coordinates authorized capabilities and workers; it is not created merely by publishing a repository or website.
+- **External platforms and partners** provide their own distribution, advertising inventory, identity, messaging, payment, and analytics capabilities under their own terms and authorization boundaries.
+
+Implementation must follow the blueprint, not mistake the tools used to build it for the finished system. A successful commit proves a source change was recorded; it does not prove deployment, runtime behavior, customer adoption, advertising eligibility, or revenue.
+
 ## Core flow
 
 1. **Problem research** — identify a real audience problem using lawful, relevant research and clearly label assumptions.
@@ -105,7 +117,7 @@ Proposed worker responsibilities:
 8. **Analytics worker:** reconcile available metrics and report limitations.
 9. **R&D feedback worker:** turn recurring needs and objections into product research inputs.
 
-The orchestrator coordinates these workers; it does not grant them new permissions. Each connector retains independent credentials, scopes, rate limits, and failure boundaries.
+The orchestrator coordinates these workers; it does not grant them new permissions. Each connector retains independent credentials, scopes, rate limits, and failure boundaries. Beehive remains a proposed architecture until its orchestrator, workers, integrations, permissions, persistence, and operational controls are implemented and verified.
 
 ## Minimum viable validation
 
@@ -123,4 +135,4 @@ A successful pilot validates only its tested audience, message, offer, and condi
 
 ## Current implementation boundary
 
-This document is a design specification only. The existing InfomercialBot README describes a local-first Python workspace inspection, validation, and packaging framework and explicitly notes that commands and tests are not sandboxed. This proposal does not add executable campaign, targeting, sponsor-management, analytics, or publishing code. Those capabilities require separate implementation, security review, platform authorization, tests, and explicit approval.
+This document is a design specification only. The existing InfomercialBot README describes a local-first Python workspace inspection, validation, and packaging framework and explicitly notes that commands and tests are not sandboxed. This proposal does not add executable campaign, targeting, sponsor-management, analytics, website, or publishing code. Those capabilities require separate implementation, security review, platform authorization, tests, deployment, and explicit approval.
