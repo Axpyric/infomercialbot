@@ -136,3 +136,8 @@ A successful pilot validates only its tested audience, message, offer, and condi
 ## Current implementation boundary
 
 This document is a design specification only. The existing InfomercialBot README describes a local-first Python workspace inspection, validation, and packaging framework and explicitly notes that commands and tests are not sandboxed. This proposal does not add executable campaign, targeting, sponsor-management, analytics, website, or publishing code. Those capabilities require separate implementation, security review, platform authorization, tests, deployment, and explicit approval.
+
+
+## Cohesive product experience
+
+The scenario-to-commerce flow connects to a product presentation layer that explains relevance, how components and services coexist, verified professional use, technical and sensory evidence, real pricing and partner offers, and legitimate future opportunities. Neighborhood Watch contributes permitted community and public discovery; the Beehive qualifies relevance and coordinates presentation. See [Cohesive Product Experience & Value Demonstration](COHESIVE_PRODUCT_EXPERIENCE.md) for the detailed specification. This remains a blueprint, not an implemented feature.
